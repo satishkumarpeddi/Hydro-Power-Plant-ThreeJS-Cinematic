@@ -5,11 +5,15 @@ export const C={CREST:50,RES:47,DAMZ:36,HALF:105,SPILL_SILL:40,TAILY:2,
   AX:[-30,49]}; // machine axis x,z
 export const SPILL=[[52,38],[52,72],[34,122],[10,170]];
 export const TAIL=[[-30,66],[-30,98],[-18,136],[10,170]];
-export const MAIN=[[10,170],[32,230],[8,300],[-70,350],[-200,405],[-262,480],[-236,570],[-268,680]];
+export const MAIN=[[10,170],[32,230],[8,300],[-70,350],[-200,405],[-262,480],[-236,570],[-268,680],[-290,780],[-300,880]];
+export const CITY={x:60,z:620}; // city centre: ~620 units downstream of the dam
+export const ROAD_MAIN=[[98,44],[104,86],[114,130],[122,190],[124,250],[118,310],[112,370],[108,430],[104,490],[100,540],[94,575]];
+export const ROAD_BR=[[-10,72],[6,96],[30,110],[60,116],[100,118]]; // powerhouse access road, bridges the spill channel
+export const RW=5;
 function segD(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1];const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)}
 function polyD(x,z,p){let m=1e9;for(let i=0;i<p.length-1;i++)m=Math.min(m,segD(x,z,p[i],p[i+1]));return m}
 export function riverDist(x,z){return Math.min(polyD(x,z,SPILL)-0,polyD(x,z,TAIL)+4,polyD(x,z,MAIN)-6)}
-export function H(x,z){
+function H0(x,z){
   let ww; if(z<-30)ww=95+(-z-30)*0.5; else if(z<40)ww=95; else ww=95+sstep(40,260,z)*270+sstep(250,430,z)*1100;
   ww=Math.min(ww,1500);
   const d=Math.abs(x); const wall=sstep(ww-30,ww+40,d);
@@ -18,9 +22,22 @@ export function H(x,z){
   if(z>38){ h=4+1.8*fbm(x*.02,z*.02); const rd=riverDist(x,z); const carve=1-sstep(10,26,rd); h=lerp(h,-6,carve); }
   const m=(58+120*fbm(x*.007+3,z*.007-1,5))+16*fbm(x*.04,z*.04,3);
   h=lerp(h,Math.max(h,m),wall*wall*(3-2*wall));
-  if(z<-430)h+=140*sstep(-430,-520,z); if(z>580)h+=160*sstep(580,700,z);
+  if(z<-430)h+=140*sstep(-430,-520,z); if(z>790)h+=160*sstep(790,890,z);
   return h;
 }
+
+// ---- roads: smooth profile follows the ground, banks are cut/filled into the terrain, bridge decks span rivers ----
+let _RD=null;
+export function roadData(){ if(_RD)return _RD; _RD=[ROAD_MAIN,ROAD_BR].map(P=>{
+  const cv=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');const n=Math.max(8,Math.round(cv.getLength()/3));
+  const pts=cv.getSpacedPoints(n).map(v=>[v.x,v.z]);const raw=pts.map(p=>riverDist(p[0],p[1])<17?null:H0(p[0],p[1]));
+  let y=raw.slice();for(let i=0;i<y.length;i++)if(y[i]===null){let a=i-1;while(a>=0&&raw[a]===null)a--;let b=i+1;while(b<y.length&&raw[b]===null)b++;
+    const ya=a>=0?raw[a]:raw[b],yb=b<y.length?raw[b]:raw[a];y[i]=lerp(ya,yb,(i-a)/Math.max(1,b-a));}
+  for(let k=0;k<10;k++)y=y.map((v,i)=>{let s2=0,c=0;for(let j=-4;j<=4;j++){const q=y[clamp(i+j,0,y.length-1)];s2+=q;c++}return s2/c});
+  const bridge=pts.map(p=>riverDist(p[0],p[1])<17);
+  return {pts,y,bridge,len:cv.getLength()};});return _RD;}
+export function roadDist(x,z){ const R=roadData();let best=1e9,by=0;for(const r of R){for(let i=0;i<r.pts.length;i++){const dx=x-r.pts[i][0],dz=z-r.pts[i][1],d=dx*dx+dz*dz;if(d<best){best=d;by=r.y[i]}}}return [Math.sqrt(best),by];}
+export function H(x,z){ let h=H0(x,z); if(x>-30&&x<170&&z>30&&z<620){const [d,ty]=roadDist(x,z); if(d<18&&riverDist(x,z)>14){h=lerp(h,ty,1-sstep(RW+1.2,18,d));}} return h; }
 export const SKY={ uHor:{value:new THREE.Color()},uTop:{value:new THREE.Color()},uSun:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color()},
   uNight:{value:0},uT:{value:0},uFog:{value:new THREE.Color()},uFogD:{value:0.0011},uDeep:{value:new THREE.Color()},uShal:{value:new THREE.Color()} };
 
@@ -69,7 +86,7 @@ export function ribbon(pts,width,y,mat,seg=60){
   const m=new THREE.Mesh(g,mat);m.frustumCulled=false;return m;
 }
 export function buildTerrain(scene){
-  const SX=1500,SZ=1300,NX=320,NZ=280,x0=-750,z0=-580;
+  const SX=1500,SZ=1500,NX=320,NZ=330,x0=-750,z0=-580;
   const pos=new Float32Array((NX+1)*(NZ+1)*3);let k=0;
   for(let j=0;j<=NZ;j++)for(let i=0;i<=NX;i++){const x=x0+i*SX/NX,z=z0+j*SZ/NZ;pos[k++]=x;pos[k++]=H(x,z);pos[k++]=z;}
   const idx=[];const hole=(x,z)=>x>-49&&x<-11&&z>33&&z<65;
@@ -81,7 +98,7 @@ export function buildTerrain(scene){
   for(let i=0;i<pos.length/3;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],ny=nor[i*3+1];const n=fbm(x*.05,z*.05,3),n2=fbm(x*.3,z*.3,2);
     let c=new THREE.Color();
     const grass=new THREE.Color().setHSL(.25+.05*n,.42,.2+.12*n2);const forest=new THREE.Color().setHSL(.3,.38,.13+.08*n);const rock=new THREE.Color().setHSL(.07,.12,.22+.14*n2);const dirt=new THREE.Color().setHSL(.09,.3,.3+.1*n2);const sand=new THREE.Color().setHSL(.11,.3,.42);
-    c.copy(grass).lerp(forest,sstep(20,80,y));if(z>300&&z<640&&y<12){const f=fbm(x*.012+5,z*.012,3),st=Math.sin((x*.7+z*.4)*.18)*.5+.5;const crop=new THREE.Color().setHSL(.2+.08*st,.5,.26+.08*f),gold=new THREE.Color().setHSL(.13,.55,.36+.06*st);c.lerp(f>.52?gold:crop,.85*sstep(.42,.5,f)+.15);}
+    c.copy(grass).lerp(forest,sstep(20,80,y));if(z>300&&z<830&&y<12){const f=fbm(x*.012+5,z*.012,3),st=Math.sin((x*.7+z*.4)*.18)*.5+.5;const crop=new THREE.Color().setHSL(.2+.08*st,.5,.26+.08*f),gold=new THREE.Color().setHSL(.13,.55,.36+.06*st);c.lerp(f>.52?gold:crop,.85*sstep(.42,.5,f)+.15);}
     c.lerp(rock,sstep(.88,.65,ny)); c.lerp(rock,sstep(120,170,y+20*n));
     if(y<3&&y>-9&&z>38)c.lerp(sand,.7); if(y<48&&z<-5)c.lerp(dirt,.8*sstep(52,40,y)); 
     col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
@@ -89,11 +106,11 @@ export function buildTerrain(scene){
   const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:0}));m.receiveShadow=true;m.castShadow=true;scene.add(m);
   // trees
   const tg=merge([new THREE.ConeGeometry(2.4,7,7).translate(0,5.5,0),new THREE.ConeGeometry(1.9,5.5,7).translate(0,8.8,0),new THREE.CylinderGeometry(.35,.45,2.2,5).translate(0,1.1,0)]);
-  const N=9000,tm=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:.9,color:0xffffff}),N);const rr=rng(11),M=new THREE.Matrix4(),q=new THREE.Quaternion(),cc=new THREE.Color();let c=0;
-  for(let t=0;t<40000&&c<N;t++){const x=-700+rr()*1400,z=-560+rr()*1250;const y=H(x,z);if(y<3||y>112)continue;if(z<-3&&y<50)continue;if(z>0&&z<75&&Math.abs(x)<110&&y<30)continue;
+  const N=11000,tm=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:.9,color:0xffffff}),N);const rr=rng(11),M=new THREE.Matrix4(),q=new THREE.Quaternion(),cc=new THREE.Color();let c=0;
+  for(let t=0;t<40000&&c<N;t++){const x=-700+rr()*1400,z=-560+rr()*1450;const y=H(x,z);if(y<3||y>112)continue;if(z<-3&&y<50)continue;if(z>0&&z<75&&Math.abs(x)<110&&y<30)continue;
     if(z>38&&riverDist(x,z)<22)continue;if(x>-60&&x<20&&z>25&&z<80)continue;
     const e=.6;const sl=Math.abs(H(x+e,z)-H(x-e,z))+Math.abs(H(x,z+e)-H(x,z-e));if(sl>1.1)continue;
-    if(((x-60)/150)**2+((z-450)/108)**2<1)continue;
+    if(((x-CITY.x)/150)**2+((z-CITY.z)/108)**2<1)continue;if(roadDist(x,z)[0]<13)continue;
     const s=.7+rr()*1.1;M.compose(V3(x,y-.4,z),q.setFromAxisAngle(V3(0,1,0),rr()*6),V3(s,s*(.85+rr()*.5),s));tm.setMatrixAt(c,M);
     tm.setColorAt(c,cc.setHSL(.27+rr()*.08,.5,.12+rr()*.1));c++;}
   tm.count=c;tm.castShadow=true;scene.add(tm);

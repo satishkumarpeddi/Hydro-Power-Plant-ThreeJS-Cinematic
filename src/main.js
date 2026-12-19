@@ -3,6 +3,7 @@ import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.j
 import {SKY,buildSky,buildTerrain,buildDam,buildSpill,buildWater} from './world.js';
 import {buildPlant,fade,PIPE} from './plant.js';
 import {buildGrid} from './grid.js';
+import {buildRoads} from './roads.js';
 import {buildGallery,GY} from './gallery.js';
 import {makeAcc,makeSpray} from './flows.js';
 import {clamp,lerp,sstep,ease,win,camTrack,V3} from './util.js';
@@ -18,7 +19,7 @@ r.setPixelRatio(Math.min(devicePixelRatio||1,QS.has('render')?1:2));r.setSize(SW
 r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.95;r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.7;
 SKY.uHor.value.set(.8,.7,.6);SKY.uTop.value.set(.2,.4,.8);SKY.uSun.value.set(.3,.6,.7).normalize();SKY.uSunCol.value.set(1,.8,.6);SKY.uFog.value.set(.7,.75,.8);SKY.uDeep.value.set(.02,.08,.12);SKY.uShal.value.set(.05,.2,.25);
-buildSky(scene);buildTerrain(scene);const D=buildDam(scene);const spill=buildSpill(scene);const W=buildWater(scene);const P=buildPlant(scene,{});const G=buildGrid(scene,P);const GA=buildGallery(scene);
+buildSky(scene);buildTerrain(scene);const D=buildDam(scene);const spill=buildSpill(scene);const W=buildWater(scene);const P=buildPlant(scene,{});const G=buildGrid(scene,P);const RD=buildRoads(scene);const GA=buildGallery(scene);
 const spr=makeSpray([25.5,36.5,47.5,58.5,69.5].map(x=>[x,2.5,34]),700,{w:9,d:6,size:7,up:22,seed:9});scene.add(spr.pts);
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x445533,1.2);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffeedd,3);sun.position.set(100,200,250);sun.target.position.set(0,0,100);sun.castShadow=true;
@@ -62,6 +63,7 @@ function update(t){
   // city: lights on -> blackout (t≈2.4) -> restored by a travelling wave of light
   const flick=t<2.2?1:t<2.6?(Math.sin(t*90)>0?1:.1):0;
   G.U.uPow.value=t<2.7?flick:t<178?0:1;G.U.uWave.value=t<2.7?1e5:t<178?-100:lerp(0,520,ease(win(t,178,196)))+(t>=196?1e5:0);
+  RD.update(t);
   // gates
   const lift=t<21?3.4:t<43.6?4.6:t<45?lerp(4.6,1.6,sstep(43.6,45,t)):t<46.8?lerp(1.6,3.8,sstep(45,46.8,t)):t<178?3.8:4.4;D.gates.forEach((g,i)=>g.position.y=gateBase[i]+lift);
   // spillway
@@ -95,7 +97,7 @@ function update(t){
   cam.position.set(c[0]+sh*.3,c[1]+sh*.2,c[2]);cam.lookAt(c[3],c[4],c[5]+sh*.1);cam.fov=Math.min(c[6]*1.3,95);cam.aspect=SW/SH;cam.updateProjectionMatrix();
   // particle pixel scale
   const sc=SH*r.getPixelRatio()/(2*Math.tan(cam.fov*Math.PI/360));
-  [P.flow1,P.flow2,P.flowBus,P.coilFlow,...G.flows].forEach(f=>f.u.uScale.value=sc);spr.u.uScale.value=sc;G.lm.uniforms.uScale.value=sc;
+  [P.flow1,P.flow2,P.flowBus,P.coilFlow,...G.flows].forEach(f=>f.u.uScale.value=sc);spr.u.uScale.value=sc;G.lm.uniforms.uScale.value=sc;RD.U.uScale.value=sc;
   // dip-to-black on cuts
   let dp=0;for(const cu of CUTS)dp=Math.max(dp,1-clamp(Math.abs(t-cu)/.3));
   dp=Math.max(dp,1-sstep(0,1.2,t),sstep(DUR-1.2,DUR,t));dipE.style.opacity=dp;

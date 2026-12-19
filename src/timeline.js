@@ -1,6 +1,7 @@
 // All times in seconds, taken from assets/audio/voice_alignment.json (measured sentence boundaries).
 // World: reservoir at z<0, dam z 0..36 (crest y50), downstream +z. Powerhouse axis (-30,*,49). Towers x~80, z 84..344. City (10,*,440).
-const K=(t,p,l,f=50)=>({t,p,l,f});
+const SZ=z=>z>=300?z+170:z; // city lies 170 units farther down the valley than in v1
+const K=(t,p,l,f=50)=>({t,p:[p[0],p[1],SZ(p[2])],l:[l[0],l[1],SZ(l[2])],f});
 const chase=(PIPE,t,u,o,la=.04)=>{const p=PIPE.getPointAt(u),q=PIPE.getPointAt(Math.min(1,u+la));return K(t,[p.x+o[0],p.y+o[1],p.z+o[2]],[q.x,q.y,q.z],46)};
 
 export const SEGS=[
@@ -34,8 +35,8 @@ export const SEGS=[
  {t0:178.3,t1:205.0,keys:()=>[ // recap: dam -> turbine -> generator -> towers -> city lighting up
   K(178.3,[-70,95,-120],[0,40,60],54),K(182.8,[-110,70,10],[-25,25,60],54),K(186,[-60,36,95],[-30,12,49],46),K(189.13,[-20,60,150],[60,25,150],54),
   K(191.1,[140,60,240],[70,25,330],52),K(196.5,[70,140,380],[60,20,470],54),K(199.3,[30,125,470],[60,20,450],52),K(205,[60,150,540],[60,20,440],52)]},
- {t0:205.1,t1:215,keys:()=>[ // outro grand pull-back
-  K(205.1,[60,150,540],[60,20,450],50),K(207,[20,170,640],[0,30,260],52),K(209.57,[40,300,820],[0,30,200],55),K(215,[40,300,820],[0,30,200],55)]},
+ {t0:205.1,t1:215,keys:()=>[ // finale: from the lit city, swing back over the road & towers to a wide night shot (dam in front, city glowing far away)
+  K(205.1,[60,150,540],[60,20,450],50),K(207.2,[170,230,330],[60,14,200],52),K(209.57,[30,170,-190],[62,6,300],58),K(215,[30,170,-190],[62,6,300],58)]},
 ];
 export const GALLERY_SPANS=[
  {t0:98.0,t1:101.5,keys:[K(98.0,[-70,22,36],[-34,11,0],44),K(101.5,[-44,16,28],[-34,11,0],40)]},
