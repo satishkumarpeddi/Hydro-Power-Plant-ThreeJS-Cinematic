@@ -17,7 +17,7 @@ export function buildRoads(scene){
     for(let i=0;i<n;i++){const a=r.pts[Math.max(0,i-1)],b=r.pts[Math.min(n-1,i+1)];let tx=b[0]-a[0],tz=b[1]-a[1];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
       if(i)acc+=Math.hypot(r.pts[i][0]-r.pts[i-1][0],r.pts[i][1]-r.pts[i-1][1]);const nx=-tz,nz=tx,x=r.pts[i][0],z=r.pts[i][1],y=r.y[i]+dy;
       P.push(x-nx*w,y,z-nz*w,x+nx*w,y,z+nz*w);U.push(0,acc/24*uvScale,1,acc/24*uvScale);}
-    for(let i=0;i<n-1;i++){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}
+    for(let i=0;i<n-1;i++){const a=i*2;I.push(a,a+1,a+2,a+1,a+3,a+2);}
     const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(P,3));gm.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));gm.setIndex(I);gm.computeVertexNormals();
     const m=new THREE.Mesh(gm,mat);m.receiveShadow=true;grp.add(m);return m;};
   R.forEach((r,ri)=>{ribbon(r,RW+1.6,.06,shoulder,1);ribbon(r,RW,.16,asph,1);

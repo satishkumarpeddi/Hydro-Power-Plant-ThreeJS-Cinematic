@@ -1,0 +1,3 @@
+- v1 (M1–M6, earlier commits): terrain, dam, plant, grid, timeline synced to voice, 9:16 layout.
+- v2 M7: city moved far from the dam; valley/river/towers extended; highway + bridged access road carved into terrain.
+- v2 M8: bridge deck raised above water, lane-marked asphalt (winding fix), traffic + lamps at night, new wide night finale, debug camera + docs.

@@ -30,14 +30,14 @@ function H0(x,z){
 let _RD=null;
 export function roadData(){ if(_RD)return _RD; _RD=[ROAD_MAIN,ROAD_BR].map(P=>{
   const cv=new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(p[0],0,p[1])),false,'centripetal');const n=Math.max(8,Math.round(cv.getLength()/3));
-  const pts=cv.getSpacedPoints(n).map(v=>[v.x,v.z]);const raw=pts.map(p=>riverDist(p[0],p[1])<17?null:H0(p[0],p[1]));
+  const pts=cv.getSpacedPoints(n).map(v=>[v.x,v.z]);const raw=pts.map(p=>riverDist(p[0],p[1])<27?null:H0(p[0],p[1]));
   let y=raw.slice();for(let i=0;i<y.length;i++)if(y[i]===null){let a=i-1;while(a>=0&&raw[a]===null)a--;let b=i+1;while(b<y.length&&raw[b]===null)b++;
     const ya=a>=0?raw[a]:raw[b],yb=b<y.length?raw[b]:raw[a];y[i]=lerp(ya,yb,(i-a)/Math.max(1,b-a));}
   for(let k=0;k<10;k++)y=y.map((v,i)=>{let s2=0,c=0;for(let j=-4;j<=4;j++){const q=y[clamp(i+j,0,y.length-1)];s2+=q;c++}return s2/c});
-  const bridge=pts.map(p=>riverDist(p[0],p[1])<17);
+  const bridge=pts.map(p=>riverDist(p[0],p[1])<15);
   return {pts,y,bridge,len:cv.getLength()};});return _RD;}
 export function roadDist(x,z){ const R=roadData();let best=1e9,by=0;for(const r of R){for(let i=0;i<r.pts.length;i++){const dx=x-r.pts[i][0],dz=z-r.pts[i][1],d=dx*dx+dz*dz;if(d<best){best=d;by=r.y[i]}}}return [Math.sqrt(best),by];}
-export function H(x,z){ let h=H0(x,z); if(x>-30&&x<170&&z>30&&z<620){const [d,ty]=roadDist(x,z); if(d<18&&riverDist(x,z)>14){h=lerp(h,ty,1-sstep(RW+1.2,18,d));}} return h; }
+export function H(x,z){ let h=H0(x,z); if(x>-30&&x<170&&z>30&&z<620){const [d,ty]=roadDist(x,z); if(d<18&&riverDist(x,z)>9){h=lerp(h,ty,1-sstep(RW+1.2,18,d));}} return h; }
 export const SKY={ uHor:{value:new THREE.Color()},uTop:{value:new THREE.Color()},uSun:{value:new THREE.Vector3(0,1,0)},uSunCol:{value:new THREE.Color()},
   uNight:{value:0},uT:{value:0},uFog:{value:new THREE.Color()},uFogD:{value:0.0011},uDeep:{value:new THREE.Color()},uShal:{value:new THREE.Color()} };
 

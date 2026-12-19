@@ -15,3 +15,8 @@ Open `output/explainer.html` (9:16 vertical Short, stage auto-fits the window), 
 - `src/world.js plant.js grid.js gallery.js flows.js` – procedural valley, dam, powerhouse, towers, city, turbine gallery
 - `scripts/frames.mjs` – headless stills at given times: `node scripts/frames.mjs output/explainer.html out "10,45,120"`
 - Debug: `explainer.html?render` then `window.seek(t)`.
+
+## v2 additions
+City ~620 units downstream, highway + bridge from the powerhouse, moving traffic, wide night finale. See `documentation/WORKFLOW.md`.
+Render arbitrary viewpoints: `node scripts/camshot.mjs output/explainer.html outdir '[[t,[px,py,pz,lx,ly,lz,fov]]]'`.
+Re-align a new voice recording: `python3 scripts/align_voice.py` (see script header), then rebuild.

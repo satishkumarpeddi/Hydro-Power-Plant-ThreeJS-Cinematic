@@ -93,6 +93,7 @@ function update(t){
   // camera
   const gs=GALLERY_SPANS.find(s=>t>=s.t0&&t<=s.t1);let c;
   if(gs){c=galTrack[GALLERY_SPANS.indexOf(gs)].f(t)}else c=seg(t).f(t);
+  if(window.__cam)c=window.__cam; // debug: [px,py,pz,lx,ly,lz,fov]
   const sh=.12*Math.sin(t*1.7)+.08*Math.sin(t*2.9+1);
   cam.position.set(c[0]+sh*.3,c[1]+sh*.2,c[2]);cam.lookAt(c[3],c[4],c[5]+sh*.1);cam.fov=Math.min(c[6]*1.3,95);cam.aspect=SW/SH;cam.updateProjectionMatrix();
   // particle pixel scale
