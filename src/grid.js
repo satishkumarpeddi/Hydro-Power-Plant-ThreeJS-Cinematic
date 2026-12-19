@@ -29,20 +29,20 @@ export function buildGrid(scene,P){
   // switchyard gantry
   const gm=steel(0x7a858c,.5,.8);const gant=new THREE.Group();[[-.5,14],[12,14]].forEach(([x])=>{});scene.add(gant);
   // ---- city ----
-  const city=new THREE.Group();scene.add(city);const U={uPow:{value:1},uWave:{value:1e5},uCenter:{value:new THREE.Vector2(10,440)}};
+  const city=new THREE.Group();scene.add(city);const U={uPow:{value:1},uWave:{value:1e5},uCenter:{value:new THREE.Vector2(60,450)}};
   const tex=noiseTex(128,(u,v)=>{const ix=Math.floor(u*8),iy=Math.floor(v*20);const fx=(u*8)%1,fy=(v*20)%1;const lit=Math.sin(ix*12.9+iy*78.2)*43758.5%1;const on=Math.abs(lit)>.38&&fx>.2&&fx<.8&&fy>.25&&fy<.8;const w=Math.abs(Math.sin(ix*3.1+iy*9.7))>.5?[255,214,140]:[190,225,255];return on?w:[0,0,0];},1);
   const cMat=new THREE.MeshStandardMaterial({color:0x7d8794,roughness:.6,metalness:.1,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:1.4});
   cMat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,U);sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCP;').replace('#include <worldpos_vertex>','#include <worldpos_vertex>\nvCP=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCP;uniform float uPow,uWave;uniform vec2 uCenter;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=uPow*smoothstep(uWave,uWave-40.,length(vCP.xz-uCenter));');};
-  const r=rng(77),classes=[[9,18,230],[16,30,130],[30,58,36],[5,9,260]],M2=new THREE.Matrix4();
+  const r=rng(77),classes=[[9,18,110],[16,30,64],[30,58,20],[5,9,150]],M2=new THREE.Matrix4();
   for(const [h0,h1,n] of classes){const g=new THREE.BoxGeometry(1,1,1);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,uv.getY(i)*(h0+h1)/2/12);
-    const im=new THREE.InstancedMesh(g,cMat,n);let c=0;for(let t=0;t<n*12&&c<n;t++){const x=-185+r()*370,z=352+r()*205;const cx=(x-10)/190,cz=(z-440)/105;const d=Math.hypot(cx,cz);if(d>1)continue;if(h0>=30&&d>.5)continue;
+    const im=new THREE.InstancedMesh(g,cMat,n);let c=0;for(let t=0;t<n*12&&c<n;t++){const x=-70+r()*260,z=360+r()*180;const cx=(x-60)/130,cz=(z-450)/90;const d=Math.hypot(cx,cz);if(d>1)continue;if(h0>=30&&d>.5)continue;
       if(Math.abs((x%24)-12)<3||Math.abs((z%22)-11)<3)continue;const hh=lerp(h0,h1,r())*(1-.45*d*(h0>12?1:0)),w=7+r()*9,dd=7+r()*9;M2.compose(V3(x,4+hh/2,z),new THREE.Quaternion(),V3(w,hh,dd));im.setMatrixAt(c++,M2);}
     im.count=c;im.castShadow=true;im.receiveShadow=true;city.add(im);}
   // roads + lights
-  const road=new THREE.Mesh(new THREE.PlaneGeometry(400,230).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2a2c30,roughness:.9}));road.position.set(5,4.12,452);road.receiveShadow=true;city.add(road);
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(280,190).rotateX(-Math.PI/2),new THREE.MeshStandardMaterial({color:0x2a2c30,roughness:.9}));road.position.set(60,4.12,450);road.receiveShadow=true;city.add(road);
   const lp=[];for(let x=-190;x<=190;x+=6)for(let zz=0;zz<2;zz++){}
-  for(let x=-185;x<=185;x+=24)for(let z=355;z<=555;z+=3.2)lp.push(x+12,5.2,z);for(let z=352;z<=556;z+=22)for(let x=-190;x<=190;x+=3.2)lp.push(x,5.2,z+11);
+  const inC=(x,z)=>((x-60)/130)**2+((z-450)/90)**2<1;for(let x=-72;x<=192;x+=24)for(let z=360;z<=540;z+=3.2)if(inC(x+12,z))lp.push(x+12,5.2,z);for(let z=360;z<=540;z+=22)for(let x=-72;x<=192;x+=3.2)if(inC(x,z+11))lp.push(x,5.2,z+11);
   const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));
   const lm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{...U,uNight:SKY.uNight,uScale:{value:800}},vertexShader:`uniform float uScale;varying vec3 vCP;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);vCP=position;gl_Position=projectionMatrix*mv;gl_PointSize=clamp(1.6*uScale/max(-mv.z,1.)*.5,1.,5.);}`,
     fragmentShader:`uniform float uPow,uWave,uNight;uniform vec2 uCenter;varying vec3 vCP;void main(){vec2 c=gl_PointCoord-.5;if(length(c)>.5)discard;float on=uPow*smoothstep(uWave,uWave-40.,length(vCP.xz-uCenter));gl_FragColor=vec4(vec3(1.,.78,.4)*1.3,on*(.25+.75*uNight));}`});

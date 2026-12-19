@@ -7,7 +7,7 @@ the measured sentence times in `assets/audio/voice_alignment.json` (55 beats), s
 npm install
 node build.mjs src/main.js output/explainer.html   # single self-contained HTML (voice + ambience + Telugu font embedded)
 ```
-Open `output/explainer.html`, click **Play** (browser audio unlock). Space = pause/resume.
+Open `output/explainer.html` (9:16 vertical Short, stage auto-fits the window), click **Play**. Space = pause/resume.
 
 ## Structure
 - `src/timeline.js` – camera segments, HUD labels, cuts (all in narration seconds)

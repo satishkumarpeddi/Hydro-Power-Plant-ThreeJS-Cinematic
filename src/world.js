@@ -5,13 +5,13 @@ export const C={CREST:50,RES:47,DAMZ:36,HALF:105,SPILL_SILL:40,TAILY:2,
   AX:[-30,49]}; // machine axis x,z
 export const SPILL=[[52,38],[52,72],[34,122],[10,170]];
 export const TAIL=[[-30,66],[-30,98],[-18,136],[10,170]];
-export const MAIN=[[10,170],[32,230],[8,300],[-22,370],[8,450],[42,540],[30,660]];
+export const MAIN=[[10,170],[32,230],[8,300],[-70,350],[-200,405],[-262,480],[-236,570],[-268,680]];
 function segD(x,z,a,b){const dx=b[0]-a[0],dz=b[1]-a[1];const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz));return Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)}
 function polyD(x,z,p){let m=1e9;for(let i=0;i<p.length-1;i++)m=Math.min(m,segD(x,z,p[i],p[i+1]));return m}
 export function riverDist(x,z){return Math.min(polyD(x,z,SPILL)-0,polyD(x,z,TAIL)+4,polyD(x,z,MAIN)-6)}
 export function H(x,z){
-  let ww; if(z<-30)ww=95+(-z-30)*0.5; else if(z<40)ww=95; else ww=95+sstep(40,260,z)*270;
-  ww=Math.min(ww,300);
+  let ww; if(z<-30)ww=95+(-z-30)*0.5; else if(z<40)ww=95; else ww=95+sstep(40,260,z)*270+sstep(250,430,z)*1100;
+  ww=Math.min(ww,1500);
   const d=Math.abs(x); const wall=sstep(ww-30,ww+40,d);
   let bed=-6; if(z<-250)bed=-6+52*(1-sstep(-430,-250,z)); 
   let h=bed;
@@ -81,7 +81,7 @@ export function buildTerrain(scene){
   for(let i=0;i<pos.length/3;i++){const x=pos[i*3],y=pos[i*3+1],z=pos[i*3+2],ny=nor[i*3+1];const n=fbm(x*.05,z*.05,3),n2=fbm(x*.3,z*.3,2);
     let c=new THREE.Color();
     const grass=new THREE.Color().setHSL(.25+.05*n,.42,.2+.12*n2);const forest=new THREE.Color().setHSL(.3,.38,.13+.08*n);const rock=new THREE.Color().setHSL(.07,.12,.22+.14*n2);const dirt=new THREE.Color().setHSL(.09,.3,.3+.1*n2);const sand=new THREE.Color().setHSL(.11,.3,.42);
-    c.copy(grass).lerp(forest,sstep(20,80,y));
+    c.copy(grass).lerp(forest,sstep(20,80,y));if(z>300&&z<640&&y<12){const f=fbm(x*.012+5,z*.012,3),st=Math.sin((x*.7+z*.4)*.18)*.5+.5;const crop=new THREE.Color().setHSL(.2+.08*st,.5,.26+.08*f),gold=new THREE.Color().setHSL(.13,.55,.36+.06*st);c.lerp(f>.52?gold:crop,.85*sstep(.42,.5,f)+.15);}
     c.lerp(rock,sstep(.88,.65,ny)); c.lerp(rock,sstep(120,170,y+20*n));
     if(y<3&&y>-9&&z>38)c.lerp(sand,.7); if(y<48&&z<-5)c.lerp(dirt,.8*sstep(52,40,y)); 
     col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;}
@@ -90,10 +90,10 @@ export function buildTerrain(scene){
   // trees
   const tg=merge([new THREE.ConeGeometry(2.4,7,7).translate(0,5.5,0),new THREE.ConeGeometry(1.9,5.5,7).translate(0,8.8,0),new THREE.CylinderGeometry(.35,.45,2.2,5).translate(0,1.1,0)]);
   const N=9000,tm=new THREE.InstancedMesh(tg,new THREE.MeshStandardMaterial({roughness:.9,color:0xffffff}),N);const rr=rng(11),M=new THREE.Matrix4(),q=new THREE.Quaternion(),cc=new THREE.Color();let c=0;
-  for(let t=0;t<40000&&c<N;t++){const x=-700+rr()*1400,z=-560+rr()*1250;const y=H(x,z);if(y<6||y>112)continue;if(z<-3&&y<50)continue;if(z>0&&z<75&&Math.abs(x)<110&&y<30)continue;
+  for(let t=0;t<40000&&c<N;t++){const x=-700+rr()*1400,z=-560+rr()*1250;const y=H(x,z);if(y<3||y>112)continue;if(z<-3&&y<50)continue;if(z>0&&z<75&&Math.abs(x)<110&&y<30)continue;
     if(z>38&&riverDist(x,z)<22)continue;if(x>-60&&x<20&&z>25&&z<80)continue;
     const e=.6;const sl=Math.abs(H(x+e,z)-H(x-e,z))+Math.abs(H(x,z+e)-H(x,z-e));if(sl>1.1)continue;
-    if(z>320&&z<560&&Math.abs(x-10)<190)continue;
+    if(((x-60)/150)**2+((z-450)/108)**2<1)continue;
     const s=.7+rr()*1.1;M.compose(V3(x,y-.4,z),q.setFromAxisAngle(V3(0,1,0),rr()*6),V3(s,s*(.85+rr()*.5),s));tm.setMatrixAt(c,M);
     tm.setColorAt(c,cc.setHSL(.27+rr()*.08,.5,.12+rr()*.1));c++;}
   tm.count=c;tm.castShadow=true;scene.add(tm);
@@ -134,18 +134,15 @@ export function buildSpill(scene){
    vertexShader:`varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:`uniform float uT,uAmt,uNight;varying vec2 vUv;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
    float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
-   void main(){float y=vUv.y*10.-uT*(6.+uAmt*8.);float s=n(vec2(vUv.x*14.,y))*.6+n(vec2(vUv.x*40.,y*2.))*.4;float edge=smoothstep(0.,.12,vUv.x)*smoothstep(1.,.88,vUv.x);
+   void main(){float y=vUv.y*10.+uT*(6.+uAmt*8.);float s=n(vec2(vUv.x*14.,y))*.6+n(vec2(vUv.x*40.,y*2.))*.4;float edge=smoothstep(0.,.12,vUv.x)*smoothstep(1.,.88,vUv.x);
     float a=clamp(uAmt*(0.55+0.6*s)*edge*smoothstep(0.,.03,vUv.y),0.,1.);vec3 c=mix(vec3(.62,.8,.92),vec3(1.),s*s+vUv.y*.4)*(1.-uNight*.75);gl_FragColor=vec4(c,a*.95);}`});
-  const A=[11.8,40.2],B=[36.5,-8.6]; // (z,y) start and end along slope surface, offset outward
-  const nz=.91,ny=.41;
-  for(let b=0;b<5;b++){const xc=25.5+11*b,w=8.6;const m=mat();const g=new THREE.BufferGeometry();
-    const zA=A[0]+nz*.5,yA=A[1]+ny*.5,zB=B[0]+nz*.5,yB=B[1]+ny*.5;
-    // nappe from gate lip to face (short flat) then slope
-    const v=[xc-w/2,yA+.3,3,xc+w/2,yA+.3,3,xc-w/2,yA,zA-3,xc+w/2,yA,zA-3, xc-w/2,yB,zB,xc+w/2,yB,zB];
-    // use slope only (simple): 4 verts
-    const P=[xc-w/2,yA,zA,xc+w/2,yA,zA,xc-w/2,yB,zB,xc+w/2,yB,zB];
-    g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,1,1,1,0,0,1,0],2));g.setIndex([0,2,1,1,2,3]);
-    const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=3;scene.add(mesh);sheets.push(mesh);}
+  // nappe: water leaves the reservoir under the lifted gate, glides over the sill, then runs down the ogee face
+  const path=[[1.6,45.4],[3.6,43.4],[6,42.2],[9,41.4],[12,41.0],[13.5,40.8]];const dz=22.5,dy=-50,L=Math.hypot(dz,dy),tz=dz/L,ty=dy/L,nz=-ty,ny=tz;
+  for(let s=4;s<=62;s+=5){path.push([13.5+tz*s+nz*(.8+s*.012),40+ty*s+ny*(.8+s*.012)]);}
+  for(let b=0;b<5;b++){const xc=25.5+11*b,w0=8.4;const g=new THREE.BufferGeometry();const P=[],U=[],I=[];const n=path.length;
+    path.forEach((p,i)=>{const u=i/(n-1),ww=w0*(1+.16*u*u);P.push(xc-ww/2,p[1],p[0],xc+ww/2,p[1],p[0]);U.push(0,1-u,1,1-u);if(i<n-1){const a=i*2;I.push(a,a+2,a+1,a+1,a+2,a+3);}});
+    g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);
+    const m=mat();m.side=THREE.DoubleSide;const mesh=new THREE.Mesh(g,m);mesh.frustumCulled=false;mesh.renderOrder=3;scene.add(mesh);sheets.push(mesh);}
   return sheets;
 }
 export function buildWater(scene){
