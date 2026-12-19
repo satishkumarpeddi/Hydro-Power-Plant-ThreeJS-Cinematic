@@ -1,1 +1,17 @@
 # Hydroelectric Power Plant – 3D Telugu Explainer (Three.js)
+
+A ~210 s cinematic explainer. The **voice track is the master clock**: every camera move, label, animation and light change is keyed to
+the measured sentence times in `assets/audio/voice_alignment.json` (55 beats), so visuals follow the narration exactly.
+
+```
+npm install
+node build.mjs src/main.js output/explainer.html   # single self-contained HTML (voice + ambience + Telugu font embedded)
+```
+Open `output/explainer.html`, click **Play** (browser audio unlock). Space = pause/resume.
+
+## Structure
+- `src/timeline.js` – camera segments, HUD labels, cuts (all in narration seconds)
+- `src/main.js` – renderer, audio clock, per-frame state machine (day/night, spillway, gates, x-ray, flows, rotation, grid, city wave)
+- `src/world.js plant.js grid.js gallery.js flows.js` – procedural valley, dam, powerhouse, towers, city, turbine gallery
+- `scripts/frames.mjs` – headless stills at given times: `node scripts/frames.mjs output/explainer.html out "10,45,120"`
+- Debug: `explainer.html?render` then `window.seek(t)`.

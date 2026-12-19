@@ -58,7 +58,7 @@ void main(){if(uHoleAmt>.5&&vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole
  gl_FragColor=vec4(col,1.);}`;
 export function waterMat(opts={}){
   return new THREE.ShaderMaterial({uniforms:{...SKY,uFlow:{value:opts.flow||0},uFoam:{value:opts.foam||0},uPool:{value:new THREE.Vector4(52,60,26,0)},uPoolAmt:{value:0},uHole:{value:new THREE.Vector4(-60,-55,0,0)},uHoleAmt:{value:0}},
-   vertexShader:`varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:WATER_FRAG,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+   vertexShader:`varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:WATER_FRAG,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 }
 export function ribbon(pts,width,y,mat,seg=60){
   const cur=new THREE.CatmullRomCurve3(pts.map(p=>V3(p[0],y,p[1])),false,'centripetal');const P=[],U=[],I=[];
