@@ -1,0 +1,14 @@
+import * as THREE from 'three';
+import {SKY,buildSky,buildTerrain,buildDam,buildSpill,buildWater} from './world.js';
+import {buildPlant,fade} from './plant.js';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(540,960);document.body.append(r.domElement);
+r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;
+const s=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.7;
+SKY.uHor.value.set(.8,.7,.6);SKY.uTop.value.set(.2,.4,.8);SKY.uSun.value.set(.3,.6,.7).normalize();SKY.uSunCol.value.set(1,.8,.6);SKY.uFog.value.set(.7,.75,.8);SKY.uDeep.value.set(.02,.08,.12);SKY.uShal.value.set(.05,.2,.25);
+buildSky(s);buildTerrain(s);const d=buildDam(s);buildSpill(s);buildWater(s);const P=buildPlant(s,{});
+s.add(new THREE.HemisphereLight(0xcfe8ff,0x445533,1.2));const sun=new THREE.DirectionalLight(0xffeedd,3);sun.position.set(100,200,250);s.add(sun);
+const cam=new THREE.PerspectiveCamera(50,540/960,1,6000);
+window.shot=(p,l,f,o)=>{o=o||{};d.setGhost(o.gd||0);fade(P.hallMats,o.gh===undefined?1:o.gh);fade(P.podMats,o.gh===undefined?1:o.gh);fade([P.pipeMat],o.gp===undefined?1:o.gp);P.runner.rotation.y=o.ra||0;P.hallLight.intensity=o.hl||0;
+ P.flow1.u.uAcc.value=P.flow2.u.uAcc.value=o.acc||0;SKY.uT.value=o.t||0;cam.position.set(...p);cam.lookAt(...l);cam.fov=f||50;cam.updateProjectionMatrix();r.render(s,cam);};
+window.ready=true;
