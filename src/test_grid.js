@@ -1,0 +1,12 @@
+import * as THREE from 'three';
+import {SKY,buildSky,buildTerrain,buildDam,buildSpill,buildWater} from './world.js';
+import {buildPlant,fade} from './plant.js';import {buildGrid,TOWERS} from './grid.js';import {buildGallery,GY} from './gallery.js';
+import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
+const r=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.setSize(540,960);document.body.append(r.domElement);r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.9;
+const s=new THREE.Scene();const pm=new THREE.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.7;
+SKY.uHor.value.set(.8,.7,.6);SKY.uTop.value.set(.2,.4,.8);SKY.uSun.value.set(.3,.6,.7).normalize();SKY.uSunCol.value.set(1,.8,.6);SKY.uFog.value.set(.7,.75,.8);SKY.uDeep.value.set(.02,.08,.12);SKY.uShal.value.set(.05,.2,.25);
+buildSky(s);buildTerrain(s);buildDam(s);buildSpill(s);buildWater(s);const P=buildPlant(s,{});const Gd=buildGrid(s,P);const Ga=buildGallery(s);
+s.add(new THREE.HemisphereLight(0xcfe8ff,0x445533,1.2));const sun=new THREE.DirectionalLight(0xffeedd,3);sun.position.set(100,200,250);s.add(sun);
+const cam=new THREE.PerspectiveCamera(50,540/960,1,6000);
+window.shot=(p,l,f,o)=>{o=o||{};SKY.uNight.value=o.n||0;Gd.U.uPow.value=1;cam.position.set(...p);cam.lookAt(...l);cam.fov=f||50;cam.updateProjectionMatrix();r.render(s,cam);};
+window.ready=true;

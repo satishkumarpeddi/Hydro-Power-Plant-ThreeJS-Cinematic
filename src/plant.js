@@ -134,7 +134,7 @@ export function buildPlant(scene,ctx){
   const dg=new THREE.InstancedMesh(merge([new THREE.BoxGeometry(2.4,.25,.5),new THREE.PlaneGeometry(.8,.8).rotateX(-Math.PI/2).translate(0,.1,0)]),new THREE.MeshStandardMaterial({color:0x6b4f2a,roughness:.9}),60);P.debris=dg;scene.add(dg);dg.frustumCulled=false;
   const rr=rng(21);P.debrisSeed=Array.from({length:60},()=>({x:-35+rr()*10.5,y:42+rr()*4.6,z0:-70-rr()*60,v:2+rr()*2.2,rot:rr()*6,tw:rr(),s:.6+rr()*.9,leaf:rr()>.45}));
   // underwater cut-away volume
-  const vol=new THREE.Mesh(new THREE.BoxGeometry(60,37,55),new THREE.MeshBasicMaterial({color:0x2a8fc4,transparent:true,opacity:0,depthWrite:false}));vol.position.set(-30,28.5,-27.5);scene.add(vol);P.vol=vol;vol.renderOrder=1;
-  const volE=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(60,37,55)),new THREE.LineBasicMaterial({color:0x8fe6ff,transparent:true,opacity:0}));volE.position.copy(vol.position);scene.add(volE);P.volE=volE;
+  const vol=new THREE.Mesh(new THREE.BoxGeometry(60,53,55),new THREE.MeshBasicMaterial({color:0x2a8fc4,transparent:true,opacity:0,depthWrite:false}));vol.position.set(-30,20.5,-27.5);scene.add(vol);P.vol=vol;vol.renderOrder=1;
+  const volE=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(60,53,55)),new THREE.LineBasicMaterial({color:0x8fe6ff,transparent:true,opacity:0}));volE.position.copy(vol.position);scene.add(volE);P.volE=volE;
   return P;
 }

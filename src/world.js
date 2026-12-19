@@ -38,13 +38,13 @@ export function buildSky(scene){
    gl_FragColor=vec4(c,1.);}`});
   const s=new THREE.Mesh(new THREE.SphereGeometry(4000,32,16),m);s.frustumCulled=false;s.renderOrder=-10;scene.add(s);return s;
 }
-const WATER_FRAG=`uniform float uT,uFlow,uFoam,uFogD,uNight;uniform vec3 uHor,uTop,uSun,uSunCol,uDeep,uShal,uFog;uniform vec4 uPool;uniform float uPoolAmt;
+const WATER_FRAG=`uniform float uT,uFlow,uFoam,uFogD,uNight;uniform vec3 uHor,uTop,uSun,uSunCol,uDeep,uShal,uFog;uniform vec4 uPool;uniform float uPoolAmt;uniform vec4 uHole;uniform float uHoleAmt;
 varying vec3 vW;varying vec2 vUv;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 vec3 sky(vec3 d){float e=clamp(d.y,0.,1.);vec3 c=mix(uHor,uTop,pow(e,.42));float s=max(dot(d,normalize(uSun)),0.);c+=uSunCol*(pow(s,900.)*14.+pow(s,24.)*.35);return c;}
 float wh(vec2 p){float t=uT;return sin(p.x*.11+t*.9)*.5+sin(p.y*.17-t*.7+p.x*.05)*.35+sin((p.x+p.y)*.31+t*1.3)*.2+sin(p.x*.77-p.y*.53+t*2.1)*.08+sin(p.y*1.7+p.x*.9-t*2.9)*.04+(n(p*.6+t*.3)-.5)*.2;}
-void main(){vec2 p=vW.xz-vec2(0.,uFlow*uT*5.);float e=.4;float amp=.34+uFlow*.25;
+void main(){if(uHoleAmt>.5&&vW.x>uHole.x&&vW.x<uHole.z&&vW.z>uHole.y&&vW.z<uHole.w)discard;vec2 p=vW.xz-vec2(0.,uFlow*uT*5.);float e=.4;float amp=.34+uFlow*.25;
  vec3 N=normalize(vec3(-(wh(p+vec2(e,0.))-wh(p-vec2(e,0.)))/(2.*e)*amp,1.,-(wh(p+vec2(0.,e))-wh(p-vec2(0.,e)))/(2.*e)*amp));
  vec3 V=normalize(cameraPosition-vW);vec3 R=reflect(-V,N);R.y=abs(R.y);
  float F=.025+.975*pow(1.-max(dot(N,V),0.),5.);
@@ -57,7 +57,7 @@ void main(){vec2 p=vW.xz-vec2(0.,uFlow*uT*5.);float e=.4;float amp=.34+uFlow*.25
  float fg=1.-exp(-uFogD*uFogD*dot(vW-cameraPosition,vW-cameraPosition)*1.0);col=mix(col,uFog,clamp(fg,0.,1.));
  gl_FragColor=vec4(col,1.);}`;
 export function waterMat(opts={}){
-  return new THREE.ShaderMaterial({uniforms:{...SKY,uFlow:{value:opts.flow||0},uFoam:{value:opts.foam||0},uPool:{value:new THREE.Vector4(52,60,26,0)},uPoolAmt:{value:0}},
+  return new THREE.ShaderMaterial({uniforms:{...SKY,uFlow:{value:opts.flow||0},uFoam:{value:opts.foam||0},uPool:{value:new THREE.Vector4(52,60,26,0)},uPoolAmt:{value:0},uHole:{value:new THREE.Vector4(-60,-55,0,0)},uHoleAmt:{value:0}},
    vertexShader:`varying vec3 vW;varying vec2 vUv;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,fragmentShader:WATER_FRAG,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
 }
 export function ribbon(pts,width,y,mat,seg=60){
