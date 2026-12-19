@@ -59,7 +59,7 @@ export function buildPlant(scene,ctx){
   // ---------- machine ----------
   const mg=new THREE.Group();mg.position.set(AX,0,AZ);scene.add(mg);P.machine=mg;
   const casM=paint(0x4c7fa4,.4);casM.side=THREE.DoubleSide;
-  const cas=new THREE.Mesh(new THREE.TorusGeometry(6.4,2.7,28,72,Math.PI*1.5).rotateX(-Math.PI/2),casM);cas.position.y=8;cas.rotation.y=-Math.PI/4;cas.castShadow=true;mg.add(cas);P.casing=cas;
+  const cas=new THREE.Mesh(new THREE.TorusGeometry(6.4,2.7,28,72,Math.PI*1.5).rotateX(-Math.PI/2),casM);cas.position.y=8;cas.rotation.y=-Math.PI/4;cas.castShadow=true;mg.add(cas);P.casing=cas;P.casM=casM;
   const inlet=new THREE.Mesh(new THREE.CylinderGeometry(2.7,3.3,3.2,28,1,true).rotateX(Math.PI/2),casM);inlet.position.set(0,8.4,-9.2);mg.add(inlet);
   // stay ring and wicket gates
   const wg=new THREE.Group();wg.position.y=7.6;mg.add(wg);P.wickets=[];const wM=steel(0xd9a21c,.35,.8);
