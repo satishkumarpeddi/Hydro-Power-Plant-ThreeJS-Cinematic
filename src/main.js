@@ -25,7 +25,7 @@ const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,1,6000);
 const css=document.createElement('style');
 css.textContent=`@font-face{font-family:NTe;src:url(data:font/woff2;base64,${A.fontTe||''})}@font-face{font-family:NLa;src:url(data:font/woff2;base64,${A.fontLa||''})}
 body{overflow:hidden;font-family:NLa,NTe,sans-serif}#cap{position:fixed;left:6%;right:6%;bottom:5%;text-align:center;color:#fff;font-size:clamp(18px,3.2vw,40px);line-height:1.35;text-shadow:0 2px 12px #000,0 0 3px #000;transition:opacity .25s;pointer-events:none}
-#lab{position:fixed;left:4%;top:6%;display:flex;flex-direction:column;gap:8px;pointer-events:none}.chip{font-size:clamp(14px,2vw,26px);padding:6px 16px;border-left:4px solid #58c8ff;background:rgba(6,20,34,.62);color:#e8f6ff;border-radius:3px;opacity:0;transform:translateX(-14px);transition:all .45s}.chip.on{opacity:1;transform:none}
+#lab{position:fixed;left:4%;top:6%;display:flex;flex-direction:column;gap:8px;pointer-events:none}.chip{position:absolute;left:0;top:0;white-space:nowrap;font-size:clamp(14px,2vw,26px);padding:6px 16px;border-left:4px solid #58c8ff;background:rgba(6,20,34,.62);color:#e8f6ff;border-radius:3px;opacity:0;transform:translateX(-14px);transition:all .45s}.chip.on{opacity:1;transform:none}
 #dip{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}#bar{position:fixed;left:0;bottom:0;height:3px;background:#58c8ff;width:0}
 #head{position:fixed;right:5%;top:18%;width:46px;height:42%;border:2px solid #58c8ff88;border-radius:4px;opacity:0;transition:opacity .5s;pointer-events:none}#head i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#58c8ffcc,#1d6fbf);height:0}#head b{position:absolute;right:56px;top:-6px;color:#bfe9ff;font:600 clamp(13px,1.8vw,22px) NLa,sans-serif;white-space:nowrap}
 #go{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:rgba(0,8,16,.55);color:#fff;font-size:clamp(22px,4vw,48px);cursor:pointer}#go small{font-size:.45em;opacity:.8}`;
@@ -55,7 +55,7 @@ function update(t){
   // day / night: dark blackout city at start, dawn, golden evening finale
   const night=t<5?1:t<16?1-sstep(5,16,t):t<183?0:t<198?sstep(183,198,t)*.85:.85;SKY.uNight.value=night;
   SKY.uSunCol.value.set(1,.8-.25*sstep(190,205,t),.6-.25*sstep(190,205,t));
-  hemi.intensity=1.2*(1-.75*night);sun.intensity=3*(1-.9*night);D.lampM.emissiveIntensity=night*2.5;
+  scene.environmentIntensity=.7*(1-.85*night);r.toneMappingExposure=.95*(1-.3*night);hemi.intensity=1.2*(1-.8*night);sun.intensity=3*(1-.9*night);D.lampM.emissiveIntensity=night*2.5;
   // city: lights on -> blackout (t≈2.4) -> restored by a travelling wave of light
   const flick=t<2.2?1:t<2.6?(Math.sin(t*90)>0?1:.1):0;
   G.U.uPow.value=t<2.7?flick:t<178?0:1;G.U.uWave.value=t<2.7?1e5:t<178?-100:lerp(0,520,ease(win(t,178,196)))+(t>=196?1e5:0);
@@ -96,7 +96,7 @@ function update(t){
   dp=Math.max(dp,1-sstep(0,1.2,t),sstep(DUR-1.2,DUR,t));dipE.style.opacity=dp;
   // captions, labels, head gauge, progress
   const s=sentence(t);capE.textContent=s?s.text:'';capE.style.opacity=s?1:0;
-  LABELS.forEach((l,i)=>chips[i].classList.toggle('on',t>=l[0]&&t<l[1]));
+  {let n=0;LABELS.forEach((l,i)=>{const on=t>=l[0]&&t<l[1];chips[i].classList.toggle('on',on);if(on)chips[i].style.top=(n++*48)+'px'})}
   const hv=t>28.9&&t<47;headE.style.opacity=hv?1:0;headE.firstChild.style.height=(sstep(28.9,38,t)*100)+'%';
   barE.style.width=(t/DUR*100)+'%';
 }
